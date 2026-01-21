@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FCP Demo - MAL RENDIMIENTO ❌</title>
+  
+  <!-- ❌ MAL: Sin preconnect, carga bloqueante de fuentes -->
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <!-- ❌ MAL: Cargando múltiples fuentes innecesarias que bloquean -->
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@100;300;400;500;700;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- ❌ MAL: CSS externo que bloquea el renderizado -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+  
+  <!-- ❌ MAL: JavaScript síncrono en el head que bloquea el parsing -->
+  <script src="https://cdn.jsdelivr.net/npm/lodash@4.17.21/lodash.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/moment@2.29.4/moment.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/axios@1.4.0/dist/axios.min.js"></script>
+  
+  <!-- ❌ MAL: JavaScript síncrono que ejecuta operaciones costosas -->
+  <script>
+    // Simulando trabajo pesado que bloquea el hilo principal
+    console.log('Iniciando cálculos bloqueantes...');
+    
+    // ❌ MAL: Operación síncrona costosa
+    function heavyComputation() {
+      let result = 0;
+      for (let i = 0; i < 5000000; i++) {
+        result += Math.sqrt(i) * Math.sin(i) * Math.cos(i);
+      }
+      return result;
+    }
+    
+    // ❌ MAL: Ejecutar múltiples veces
+    const start = performance.now();
+    heavyComputation();
+    heavyComputation();
+    heavyComputation();
+    const end = performance.now();
+    console.log(`Tiempo bloqueante: ${end - start}ms`);
+    
+    // ❌ MAL: Manipulación del DOM antes de que exista
+    document.addEventListener('DOMContentLoaded', function() {
+      // Más trabajo pesado después del DOM
+      for (let i = 0; i < 1000; i++) {
+        const div = document.createElement('div');
+        div.style.cssText = 'position:absolute;left:-9999px;';
+        div.innerHTML = '<span>' + Math.random() + '</span>';
+        document.body.appendChild(div);
+      }
+    });
+  </script>
+
+  <style>
+    :root {
+      --bg-primary: #1a0a0a;
+      --bg-secondary: #2a1212;
+      --bg-card: #351a1a;
+      --accent-red: #ff4444;
+      --accent-orange: #ff8c00;
+      --accent-yellow: #ffcc00;
+      --text-primary: #f5f0f0;
+      --text-secondary: #a89898;
+      --gradient-danger: linear-gradient(135deg, var(--accent-red), var(--accent-orange));
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: 
+        radial-gradient(circle at 20% 20%, rgba(255, 68, 68, 0.12) 0%, transparent 40%),
+        radial-gradient(circle at 80% 80%, rgba(255, 140, 0, 0.12) 0%, transparent 40%),
+        radial-gradient(circle at 50% 50%, rgba(255, 204, 0, 0.08) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    header {
+      text-align: center;
+      padding: 4rem 0 3rem;
+      animation: fadeInUp 0.6s ease-out;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--gradient-danger);
+      color: var(--bg-primary);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.4rem 1rem;
+      border-radius: 50px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 1.5rem;
+    }
+
+    h1 {
+      font-size: clamp(2.5rem, 6vw, 4rem);
+      font-weight: 700;
+      margin-bottom: 1rem;
+      background: var(--gradient-danger);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .subtitle {
+      font-size: 1.25rem;
+      color: var(--text-secondary);
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .warning-banner {
+      background: rgba(255, 68, 68, 0.15);
+      border: 2px solid var(--accent-red);
+      border-radius: 16px;
+      padding: 2rem;
+      margin: 2rem 0;
+      text-align: center;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 68, 68, 0.4); }
+      50% { box-shadow: 0 0 20px 10px rgba(255, 68, 68, 0.2); }
+    }
+
+    .warning-banner h2 {
+      color: var(--accent-red);
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+      justify-content: center;
+    }
+
+    .warning-banner p {
+      color: var(--text-secondary);
+    }
+
+    .metrics-section {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+      margin: 3rem 0;
+      animation: fadeInUp 0.6s ease-out 0.2s both;
+    }
+
+    .metric-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 2rem;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .metric-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .metric-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--gradient-danger);
+    }
+
+    .metric-value {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      color: var(--accent-red);
+    }
+
+    .metric-label {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .metric-description {
+      margin-top: 1rem;
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+    }
+
+    .content-section {
+      background: var(--bg-secondary);
+      border-radius: 24px;
+      padding: 3rem;
+      margin: 3rem 0;
+      animation: fadeInUp 0.6s ease-out 0.4s both;
+    }
+
+    h2 {
+      font-size: 1.75rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    h2 .icon {
+      width: 40px;
+      height: 40px;
+      background: var(--gradient-danger);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+    }
+
+    .problems-list {
+      list-style: none;
+      margin-top: 1.5rem;
+    }
+
+    .problems-list li {
+      background: var(--bg-card);
+      border-radius: 12px;
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1rem;
+      border-left: 4px solid var(--accent-red);
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+
+    .problems-list .icon-bad {
+      font-size: 1.5rem;
+      flex-shrink: 0;
+    }
+
+    .problems-list h4 {
+      color: var(--accent-orange);
+      margin-bottom: 0.5rem;
+    }
+
+    .problems-list p {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    .code-section {
+      margin: 3rem 0;
+      animation: fadeInUp 0.6s ease-out 0.6s both;
+    }
+
+    .code-block {
+      background: var(--bg-card);
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 68, 68, 0.3);
+    }
+
+    .code-header {
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 68, 68, 0.1);
+    }
+
+    .code-header .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent-red);
+    }
+
+    .code-header span {
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    pre {
+      padding: 1.5rem;
+      overflow-x: auto;
+      font-family: 'Monaco', 'Menlo', monospace;
+      font-size: 0.8rem;
+      line-height: 1.8;
+    }
+
+    code {
+      color: var(--text-secondary);
+    }
+
+    .code-comment {
+      color: #ff6b6b;
+    }
+
+    .code-tag {
+      color: var(--accent-red);
+    }
+
+    .code-attr {
+      color: var(--accent-orange);
+    }
+
+    .code-value {
+      color: var(--accent-yellow);
+    }
+
+    .comparison-link {
+      text-align: center;
+      padding: 3rem 2rem;
+      background: var(--bg-card);
+      border-radius: 24px;
+      margin: 3rem 0;
+      animation: fadeInUp 0.6s ease-out 0.8s both;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .comparison-link h2 {
+      justify-content: center;
+      margin-bottom: 1rem;
+    }
+
+    .comparison-link p {
+      color: var(--text-secondary);
+      margin-bottom: 2rem;
+    }
+
+    .btn-compare {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: linear-gradient(135deg, #00e5cc, #8b5cf6);
+      color: #0a0a0f;
+      font-weight: 600;
+      padding: 1rem 2rem;
+      border-radius: 12px;
+      text-decoration: none;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .btn-compare:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(0, 229, 204, 0.3);
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem;
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      animation: fadeInUp 0.6s ease-out 1s both;
+    }
+
+    footer a {
+      color: var(--accent-orange);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding: 1rem;
+      }
+
+      header {
+        padding: 2rem 0;
+      }
+
+      .content-section {
+        padding: 2rem 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ❌ MAL: Más JavaScript bloqueante antes del contenido -->
+  <script>
+    // Simulando más trabajo pesado
+    (function() {
+      const arr = [];
+      for (let i = 0; i < 100000; i++) {
+        arr.push({
+          id: i,
+          value: Math.random(),
+          computed: Math.sqrt(i) * Math.log(i + 1)
+        });
+      }
+      // Ordenamiento costoso
+      arr.sort((a, b) => a.computed - b.computed);
+      console.log('Array procesado:', arr.length);
+    })();
+  </script>
+
+  <div class="container">
+    <header>
+      <span class="badge">⚠️ Ejemplo de MAL Rendimiento</span>
+      <h1>FCP Lento ❌</h1>
+      <p class="subtitle">
+        Esta página tiene un FCP terrible debido a múltiples recursos bloqueantes y JavaScript síncrono.
+      </p>
+    </header>
+
+    <div class="warning-banner">
+      <h2>⚠️ ¡Advertencia!</h2>
+      <p>Esta página está intencionalmente mal optimizada para demostrar cómo NO se debe construir una web.</p>
+    </div>
+
+    <section class="metrics-section">
+      <div class="metric-card">
+        <div class="metric-value">> 3s</div>
+        <div class="metric-label">FCP Esperado</div>
+        <p class="metric-description">El contenido tarda mucho en aparecer debido a recursos bloqueantes.</p>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">6+</div>
+        <div class="metric-label">Recursos Bloqueantes</div>
+        <p class="metric-description">CSS y JS externos que impiden el renderizado inicial.</p>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">~500ms</div>
+        <div class="metric-label">JS Bloqueante</div>
+        <p class="metric-description">Tiempo perdido en cálculos innecesarios síncronos.</p>
+      </div>
+    </section>
+
+    <section class="content-section">
+      <h2>
+        <span class="icon">🚫</span>
+        Problemas de esta página
+      </h2>
+      <p>
+        Hemos incluido intencionalmente todos los anti-patrones que afectan negativamente el FCP:
+      </p>
+      
+      <ul class="problems-list">
+        <li>
+          <span class="icon-bad">❌</span>
+          <div>
+            <h4>Sin preconnect para fuentes</h4>
+            <p>Las fuentes de Google se cargan sin optimización, retrasando la conexión inicial.</p>
+          </div>
+        </li>
+        <li>
+          <span class="icon-bad">❌</span>
+          <div>
+            <h4>Múltiples fuentes innecesarias</h4>
+            <p>Se cargan 4 familias de fuentes completas cuando solo se usa una.</p>
+          </div>
+        </li>
+        <li>
+          <span class="icon-bad">❌</span>
+          <div>
+            <h4>CSS externos bloqueantes</h4>
+            <p>Bootstrap y Animate.css se cargan sin necesidad, bloqueando el renderizado.</p>
+          </div>
+        </li>
+        <li>
+          <span class="icon-bad">❌</span>
+          <div>
+            <h4>JavaScript síncrono en el head</h4>
+            <p>Lodash, Moment.js y Axios bloquean el parsing del HTML.</p>
+          </div>
+        </li>
+        <li>
+          <span class="icon-bad">❌</span>
+          <div>
+            <h4>Cálculos pesados síncronos</h4>
+            <p>Operaciones matemáticas costosas que bloquean el hilo principal.</p>
+          </div>
+        </li>
+        <li>
+          <span class="icon-bad">❌</span>
+          <div>
+            <h4>Manipulación excesiva del DOM</h4>
+            <p>Se crean miles de elementos innecesarios al cargar la página.</p>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <section class="code-section">
+      <h2>
+        <span class="icon">💀</span>
+        Código problemático
+      </h2>
+      <p style="color: var(--text-secondary); margin-bottom: 2rem;">
+        Este es el código que está arruinando el FCP de esta página:
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="dot"></span>
+          <span>❌ Anti-patrones en el &lt;head&gt;</span>
+        </div>
+        <pre><code><span class="code-comment">&lt;!-- ❌ Sin preconnect --&gt;</span>
+<span class="code-tag">&lt;link</span> <span class="code-attr">href=</span><span class="code-value">"https://fonts.googleapis.com/..."</span><span class="code-tag">&gt;</span>
+
+<span class="code-comment">&lt;!-- ❌ Múltiples fuentes innecesarias --&gt;</span>
+<span class="code-tag">&lt;link</span> <span class="code-attr">href=</span><span class="code-value">"...Roboto..."</span><span class="code-tag">&gt;</span>
+<span class="code-tag">&lt;link</span> <span class="code-attr">href=</span><span class="code-value">"...Open+Sans..."</span><span class="code-tag">&gt;</span>
+<span class="code-tag">&lt;link</span> <span class="code-attr">href=</span><span class="code-value">"...Montserrat..."</span><span class="code-tag">&gt;</span>
+
+<span class="code-comment">&lt;!-- ❌ CSS externos bloqueantes --&gt;</span>
+<span class="code-tag">&lt;link</span> <span class="code-attr">rel=</span><span class="code-value">"stylesheet"</span> <span class="code-attr">href=</span><span class="code-value">"bootstrap.min.css"</span><span class="code-tag">&gt;</span>
+<span class="code-tag">&lt;link</span> <span class="code-attr">rel=</span><span class="code-value">"stylesheet"</span> <span class="code-attr">href=</span><span class="code-value">"animate.min.css"</span><span class="code-tag">&gt;</span>
+
+<span class="code-comment">&lt;!-- ❌ JS síncrono que bloquea --&gt;</span>
+<span class="code-tag">&lt;script</span> <span class="code-attr">src=</span><span class="code-value">"lodash.min.js"</span><span class="code-tag">&gt;&lt;/script&gt;</span>
+<span class="code-tag">&lt;script</span> <span class="code-attr">src=</span><span class="code-value">"moment.min.js"</span><span class="code-tag">&gt;&lt;/script&gt;</span>
+<span class="code-tag">&lt;script</span> <span class="code-attr">src=</span><span class="code-value">"axios.min.js"</span><span class="code-tag">&gt;&lt;/script&gt;</span>
+
+<span class="code-comment">&lt;!-- ❌ Cálculos bloqueantes --&gt;</span>
+<span class="code-tag">&lt;script&gt;</span>
+  <span class="code-attr">for</span> (<span class="code-value">let i = 0; i < 5000000; i++</span>) {
+    <span class="code-comment">// Operaciones costosas...</span>
+  }
+<span class="code-tag">&lt;/script&gt;</span></code></pre>
+      </div>
+    </section>
+
+    <section class="comparison-link">
+      <h2>🔄 Compara con la versión optimizada</h2>
+      <p>Abre ambas páginas y ejecuta Lighthouse en cada una para ver la diferencia.</p>
+      <a href="fcp.html" class="btn-compare">
+        <span>✅</span>
+        Ver versión con buen FCP
+      </a>
+    </section>
+
+    <footer>
+      <p>
+        Demo creada para el curso de <a href="https://platzi.com" target="_blank">Platzi</a> | 
+        Aprende más sobre <a href="https://web.dev/articles/fcp" target="_blank">FCP en web.dev</a>
+      </p>
+    </footer>
+  </div>
+
+  <!-- ❌ MAL: Más scripts al final que no usan defer/async -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.3.0/dist/chart.umd.min.js"></script>
+  <script>
+    // Más procesamiento innecesario
+    console.log('Cargando más scripts...');
+    const data = [];
+    for (let i = 0; i < 50000; i++) {
+      data.push(Math.random() * 1000);
+    }
+    data.sort((a, b) => b - a);
+  </script>
+</body>
+</html>
