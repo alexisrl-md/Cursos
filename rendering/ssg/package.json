@@ -1,0 +1,9 @@
+{
+  "name": "ssg-demo",
+  "version": "1.0.0",
+  "description": "Ejemplo simple de Static Site Generation",
+  "scripts": {
+    "build": "node ssg-build.js",
+    "serve": "npx serve dist -p 3001"
+  }
+}

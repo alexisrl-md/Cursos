@@ -1,18 +1,13 @@
 const express = require('express');
 const app = express();
 const PORT = 3000;
-
-// Datos de ejemplo
-const products = [
-  { id: 1, name: 'MacBook Pro', price: 1999 },
-  { id: 2, name: 'iPhone 15', price: 999 },
-  { id: 3, name: 'AirPods Pro', price: 249 },
-];
+const API_URL = 'https://api.escuelajs.co/api/v1/products';
 
 // Única ruta - Lista de productos
 app.get('/', async (req, res) => {
-  // Simula consulta a DB
-  await new Promise(resolve => setTimeout(resolve, 500));
+  // Fetch productos desde la API
+  const response = await fetch(API_URL);
+  const products = await response.json();
 
   // Genera HTML en el servidor
   const html = `
@@ -28,14 +23,15 @@ app.get('/', async (req, res) => {
     h1 { color: #333; }
     .product { padding: 1rem; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; }
     .price { color: #667eea; font-weight: bold; }
+    .badge { background: #667eea; color: white; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem; }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>Productos</h1>
+    <h1>Productos <span class="badge">SSR</span></h1>
     ${products.map(p => `
       <div class="product">
-        <span>${p.name}</span>
+        <span>${p.title}</span>
         <span class="price">$${p.price}</span>
       </div>
     `).join('')}

@@ -8,3 +8,17 @@
 | **INP** | Interaction to Next Paint | Tiempo de respuesta a interacciones |
 | **FID** | First Input Delay | Tiempo hasta primera interacción (deprecado) |
 | **TTFB** | Time to First Byte | Tiempo hasta primer byte del servidor |
+
+---
+
+**Estrategias de Rendering:**
+
+| | **SSR** | **SSG** | **CSR** |
+|---|---------|---------|---------|
+| **¿Dónde se hace el fetch?** | Servidor (cada request) | Servidor (build time) | Navegador |
+| **¿Dónde se genera el HTML?** | Servidor | Servidor | Navegador |
+| **¿Cuándo?** | En cada visita | Una vez al hacer build | Cuando carga la página |
+| **HTML inicial** | Completo | Completo | Vacío (solo "Cargando...") |
+| **SEO** | ✅ Bueno | ✅ Bueno | ❌ Malo |
+| **TTFB** | Lento (espera API) | Rápido | Rápido |
+| **Datos frescos** | ✅ Siempre | ❌ Del build | ✅ Siempre |

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CSR Demo</title>
+  <style>
+    body { font-family: sans-serif; padding: 2rem; background: #f5f5f5; }
+    .container { max-width: 600px; margin: 0 auto; background: white; padding: 2rem; border-radius: 8px; }
+    h1 { color: #333; }
+    .product { padding: 1rem; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; }
+    .price { color: #f59e0b; font-weight: bold; }
+    .badge { background: #f59e0b; color: white; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem; }
+    .loading { text-align: center; padding: 2rem; color: #888; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Productos <span class="badge">CSR</span></h1>
+    <div id="products">
+      <div class="loading">Cargando productos...</div>
+    </div>
+    <p id="timestamp" style="margin-top: 1rem; color: #888; font-size: 0.875rem;"></p>
+  </div>
+
+  <script>
+    const API_URL = 'https://api.escuelajs.co/api/v1/products';
+
+    async function loadProducts() {
+      // Fetch productos desde el navegador (client-side)
+      const response = await fetch(API_URL);
+      const products = await response.json();
+
+      // Renderiza en el DOM
+      const container = document.getElementById('products');
+      container.innerHTML = products.map(p => `
+        <div class="product">
+          <span>${p.title}</span>
+          <span class="price">$${p.price}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('timestamp').textContent = 
+        `Renderizado en cliente: ${new Date().toISOString()}`;
+    }
+
+    // Ejecuta cuando carga la página
+    loadProducts();
+  </script>
+</body>
+</html>

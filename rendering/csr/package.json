@@ -1,0 +1,8 @@
+{
+  "name": "csr-demo",
+  "version": "1.0.0",
+  "description": "Ejemplo simple de Client-Side Rendering",
+  "scripts": {
+    "serve": "npx serve . -p 3002"
+  }
+}
